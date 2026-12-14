@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-font="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="LMS PKBM Cahaya Insan Mandiri - Yayasan Cahya Insan Mandiri Madani, Batu Bara, Sumatera Utara" />
+  <title>LMS PKBM Cahaya Insan Mandiri</title>
+
+  <!-- Inline PWA Manifest (Data URI) agar bisa di-install di HP -->
+  <link rel="manifest" href='data:application/manifest+json,{
+    "name":"LMS PKBM Cahaya Insan Mandiri",
+    "short_name":"LMS CIM",
+    "start_url":".",
+    "display":"standalone",
+    "background_color":"#f8fafc",
+    "theme_color":"#0f766e",
+    "description":"Portal Pembelajaran Kesetaraan Paket A, B, dan C PKBM Cahaya Insan Mandiri"
+  }' />
+
+  <!-- Google Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       1. DESIGN TOKENS & ACCESSIBILITY
+       ========================================= */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #ccfbf1;
+      --primary-text: #115e59;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --sidebar-w: 256px;
+      --header-h: 64px;
+      --bottom-h: 68px;
+      --base-font: 15px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --primary-text: #5eead4;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.18);
+      --info: #60a5fa;
+      --info-soft: rgba(96, 165, 250, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-font="large"] { --base-font: 17px; }
+    html[data-font="xlarge"] { --base-font: 19px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--base-font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* =========================================
+       2. LAYOUT SHELL (SIDEBAR + TOPBAR + BOTTOM NAV)
+       ========================================= */
+    #appShell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Desktop */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 40;
+      padding: 1.25rem 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .brand-logo {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #0ea5e9);
+      color: #fff;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1.05rem;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-text h1 { font-size: 0.95rem; font-weight: 700; line-height: 1.2; }
+    .brand-text p { font-size: 0.72rem; color: var(--text-muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: all 0.18s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+    .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+
+    /* Main Content Area */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: calc(100% - var(--sidebar-w));
+    }
+
+    .topbar {
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.25rem;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .topbar-title { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 0.82rem;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .content {
+      padding: 1.25rem;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 2.5rem;
+    }
+
+    /* Bottom Nav Mobile */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--bottom-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 0.25rem;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.2rem;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 0.35rem 0.5rem;
+      border-radius: 10px;
+      min-width: 58px;
+    }
+    .bnav-btn.active { color: var(--primary); font-weight: 700; }
+    .bnav-btn svg { width: 22px; height: 22px; }
+
+    .mobile-brand-logo { display: none; }
+
+    @media (max-width: 860px) {
+      .sidebar { display: none; }
+      .main-wrap { margin-left: 0; width: 100%; padding-bottom: var(--bottom-h); }
+      .bottom-nav { display: flex; }
+      .mobile-brand-logo { display: grid; width: 34px; height: 34px; font-size: 0.85rem; }
+      .content { padding: 1rem; padding-bottom: 1.5rem; }
+    }
+
+    /* =========================================
+       3. COMPONENTS (CARDS, BUTTONS, BADGES, FORMS)
+       ========================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 1rem; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+    .hero-banner h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .hero-banner p { font-size: 0.9rem; opacity: 0.92; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      backdrop-filter: blur(6px);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #fde047; }
+    .status-dot.online { background: #4ade80; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.25rem;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: var(--text); }
+    .stat-sub { font-size: 0.75rem; color: var(--primary); font-weight: 600; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.42rem 0.75rem; font-size: 0.82rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.73rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary-text); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--accent-soft); color: var(--accent); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 1rem; }
+    .pill {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 0.9rem; }
+    .form-label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--text); }
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    textarea.form-control { min-height: 92px; resize: vertical; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    th, td {
+      padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.86rem;
+    }
+    th { background: var(--surface-2); color: var(--text-muted); font-weight: 600; }
+
+    /* =========================================
+       4. LOGIN SCREEN
+       ========================================= */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at top right, rgba(15,118,110,0.14), transparent 50%), var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.8rem 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+    .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.65rem; }
+
+    /* =========================================
+       5. MODAL & TOAST
+       ========================================= */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%; max-width: 720px;
+      max-height: 90vh;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .modal-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem;
+      background: var(--surface-2);
+    }
+
+    .video-embed {
+      position: relative; width: 100%; padding-top: 56.25%;
+      border-radius: 12px; overflow: hidden; background: #000;
+      margin: 0.9rem 0;
+    }
+    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    .toast-wrap {
+      position: fixed; bottom: 82px; right: 16px; left: 16px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;
+      z-index: 200; pointer-events: none;
+    }
+    .toast {
+      background: #0f172a; color: #fff;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem; font-weight: 500;
+      box-shadow: var(--shadow-md);
+      max-width: 360px;
+      pointer-events: auto;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+
+    /* Quiz Options */
+    .quiz-q {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      background: var(--surface-2);
+    }
+    .quiz-opt {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+
+    /* =========================================
+       6. PRINT A4 REPORT (KOP SURAT RESMI)
+       ========================================= */
+    .print-only { display: none; }
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+      .sidebar, .topbar, .bottom-nav, .no-print, #loginScreen, .toast-wrap, .modal-backdrop { display: none !important; }
+      .main-wrap { margin-left: 0 !important; width: 100% !important; }
+      .content { padding: 0 !important; max-width: 100% !important; }
+      .print-only { display: block !important; }
+      .view-section { display: none !important; }
+      .kop-surat {
+        border-bottom: 3px double #000;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+      .kop-surat h2 { font-size: 13pt; text-transform: uppercase; letter-spacing: 0.5px; }
+      .kop-surat h3 { font-size: 15pt; text-transform: uppercase; margin: 2px 0; }
+      .kop-surat p { font-size: 9.5pt; color: #222; }
+      .print-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      .print-table th, .print-table td { border: 1px solid #000; padding: 6px 8px; font-size: 10pt; color: #000; background: #fff !important; }
+      .ttd-box { margin-top: 32px; display: flex; justify-content: flex-end; }
+      .ttd-inner { width: 220px; text-align: center; font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       HALAMAN LOGIN & DEMO ROLE SWITCHER
+       ========================================= -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div style="text-align:center; margin-bottom:1.25rem;">
+        <div class="brand-logo" style="width:56px;height:56px;font-size:1.35rem;margin:0 auto 0.75rem;">CIM</div>
+        <h1 style="font-size:1.2rem;font-weight:800;">LMS PKBM Cahaya Insan Mandiri</h1>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">Yayasan Cahya Insan Mandiri Madani<br/>Desa Tanah Itam Ilir, Batu Bara, Sumatera Utara</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username (NIS / NISN / ID Tutor)</label>
+          <input id="loginUsername" class="form-control" type="text" placeholder="Contoh: 2026001" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPin">PIN / Kata Sandi</label>
+          <input id="loginPin" class="form-control" type="password" placeholder="Contoh: 123456" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk ke Portal Belajar</button>
+      </form>
+
+      <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <p style="font-size:0.78rem;color:var(--text-muted);text-align:center;font-weight:600;">Coba Cepat (Mode Demo / Offline):</p>
+        <div class="demo-grid">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="demoLogin('siswa')">Warga Belajar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="demoLogin('tutor')">Tutor</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="demoLogin('admin')">Admin PKBM</button>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;text-align:center;">
+        <button type="button" class="btn btn-sm" style="color:var(--primary);font-weight:600;" onclick="openGasConfigModal()">
+          ⚙️ Atur URL Google Apps Script
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       SHELL UTAMA APLIKASI
+       ========================================= -->
+  <div id="appShell" class="hidden">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CIM</div>
+        <div class="brand-text">
+          <h1>PKBM CIM</h1>
+          <p>Portal Belajar Mandiri</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="desktopNav">
+        <button class="nav-item active" data-view="beranda" onclick="navigate('beranda')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          Beranda
+        </button>
+        <button class="nav-item" data-view="modul" onclick="navigate('modul')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Modul Materi
+        </button>
+        <button class="nav-item" data-view="presensi" onclick="navigate('presensi')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          Presensi & Jurnal
+        </button>
+        <button class="nav-item" data-view="tugas" onclick="navigate('tugas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tugas & Nilai
+        </button>
+        <button class="nav-item" data-view="pengaturan" onclick="navigate('pengaturan')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Pengaturan
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="font-size:0.78rem;color:var(--text-muted);padding:0 0.5rem;">
+          <strong id="sidebarUserName" style="color:var(--text);display:block;">-</strong>
+          <span id="sidebarUserRole">-</span>
+        </div>
+        <button class="btn btn-secondary btn-sm btn-block" onclick="logout()">Keluar Akun</button>
+      </div>
+    </aside>
+
+    <!-- Main Wrap -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand-logo mobile-brand-logo">CIM</div>
+          <h2 class="topbar-title" id="topbarTitle">Beranda</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" title="Ubah Ukuran Teks" onclick="cycleFontSize()" id="fontToggleBtn">A</button>
+          <button class="icon-btn" title="Mode Terang / Gelap" onclick="toggleTheme()" id="themeToggleBtn">🌙</button>
+          <button class="icon-btn" title="Keluar" onclick="logout()">↪</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===================== VIEW 1: BERANDA ===================== -->
+        <section id="view-beranda" class="view-section">
+          <div class="hero-banner">
+            <div>
+              <h2 id="welcomeHeading">Assalamu'alaikum, Warga Belajar!</h2>
+              <p id="welcomeSub">PKBM Cahaya Insan Mandiri • Semester Ganjil 2026/2027</p>
+            </div>
+            <div class="status-pill" id="connStatusPill">
+              <span class="status-dot" id="connStatusDot"></span>
+              <span id="connStatusText">Mode Demo / Offline</span>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="stat-card">
+              <span class="stat-label">Modul Tersedia</span>
+              <span class="stat-value" id="statModul">0</span>
+              <span class="stat-sub" id="statModulRead">0 sudah dibaca</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Presensi Bulan Ini</span>
+              <span class="stat-value" id="statPresensi">0</span>
+              <span class="stat-sub">Tercatat mandiri</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Tugas Selesai</span>
+              <span class="stat-value" id="statTugas">0</span>
+              <span class="stat-sub" id="statTugasTotal">dari 0 tugas</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Rata-rata Nilai</span>
+              <span class="stat-value" id="statNilai">-</span>
+              <span class="stat-sub">Standar KKM 75</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem;">Aksi Cepat</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+              <button class="btn btn-primary" onclick="navigate('presensi')">✅ Absen Sekarang</button>
+              <button class="btn btn-secondary" onclick="navigate('modul')">📚 Buka Modul Materi</button>
+              <button class="btn btn-secondary" onclick="navigate('tugas')">📝 Kerjakan Tugas / Kuis</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.25rem;">Filter Cepat Program Pendidikan</h3>
+            <p style="font-size:0.84rem;color:var(--text-muted);">Pilih jenjang untuk langsung membuka modul yang sesuai:</p>
+            <div class="pill-row">
+              <button class="pill" onclick="jumpToPaket('Paket A')">Paket A (Setara SD)</button>
+              <button class="pill" onclick="jumpToPaket('Paket B')">Paket B (Setara SMP)</button>
+              <button class="pill active" onclick="jumpToPaket('Paket C')">Paket C (Setara SMA)</button>
+              <button class="pill" onclick="jumpToPaket('Keterampilan')">Program Keterampilan</button>
+            </div>
+          </div>
+
+          <div class="card" style="border-left:4px solid var(--accent);">
+            <h3 style="font-size:0.98rem;font-weight:700;margin-bottom:0.35rem;">📢 Pengumuman PKBM</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);">
+              Batas pengumpulan tugas dan kuis daring dibuat fleksibel (7 hari). Bagi warga belajar yang kesulitan sinyal, silakan klik <strong>"Tandai Selesai & Simpan Offline"</strong> saat membaca modul agar dapat dibuka kembali tanpa kuota.
+            </p>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 2: MODUL MATERI ===================== -->
+        <section id="view-modul" class="view-section hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+            <div>
+              <h2 style="font-size:1.15rem;font-weight:800;">Modul Pembelajaran Ramah Kuota</h2>
+              <p style="font-size:0.84rem;color:var(--text-muted);">Ringkasan materi terstruktur, PDF ringan, & video pembelajaran</p>
+            </div>
+            <button id="btnAddModul" class="btn btn-primary btn-sm hidden" onclick="openAddModulModal()">+ Tambah Modul</button>
+          </div>
+
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="grid-3">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Paket / Program</label>
+                <select id="filterPaket" class="form-control" onchange="renderModul()">
+                  <option value="ALL">Semua Paket</option>
+                  <option value="Paket A">Paket A (Setara SD)</option>
+                  <option value="Paket B">Paket B (Setara SMP)</option>
+                  <option value="Paket C">Paket C (Setara SMA)</option>
+                  <option value="Keterampilan">Keterampilan / Vokasi</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Mata Pelajaran</label>
+                <select id="filterMapel" class="form-control" onchange="renderModul()">
+                  <option value="ALL">Semua Mapel</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Cari Judul Modul</label>
+                <input id="filterSearch" class="form-control" type="text" placeholder="Ketik kata kunci..." oninput="renderModul()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="modulGrid" class="grid-2"></div>
+        </section>
+
+        <!-- ===================== VIEW 3: PRESENSI & JURNAL ===================== -->
+        <section id="view-presensi" class="view-section hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:0.25rem;">Presensi & Jurnal Belajar</h2>
+              <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;">Bukti kehadiran mandiri untuk arsip keaktifan & SPJ PKBM.</p>
+
+              <form id="presensiForm" onsubmit="submitPresensi(event)">
+                <div class="form-group">
+                  <label class="form-label" for="presensiModul">Modul / Pertemuan</label>
+                  <select id="presensiModul" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="presensiStatus">Status Kehadiran</label>
+                  <select id="presensiStatus" class="form-control" required>
+                    <option value="Hadir">Hadir (Belajar Mandiri / Daring)</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="presensiCatatan">Catatan / Refleksi Jurnal Singkat</label>
+                  <textarea id="presensiCatatan" class="form-control" placeholder="Contoh: Sudah membaca ringkasan materi dan memahami ciri-ciri teks observasi..." required></textarea>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                  <button type="submit" class="btn btn-primary" style="flex:1;">Simpan Presensi</button>
+                  <button type="button" class="btn btn-success" onclick="sendLastPresensiWA()">📱 Kirim ke WA Tutor</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem;">Riwayat Presensi Anda</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Modul</th>
+                      <th>Status</th>
+                      <th>Jurnal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="presensiTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 4: TUGAS, KUIS & NILAI ===================== -->
+        <section id="view-tugas" class="view-section hidden">
+          <div class="card" style="margin-bottom:1rem;">
+            <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:0.25rem;">Daftar Tugas, Kuis PG & Evaluasi</h2>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.9rem;">Batas waktu pengerjaan fleksibel untuk warga belajar PKBM.</p>
+            <div id="tugasList" class="grid-2"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+              <div>
+                <h3 style="font-size:1.05rem;font-weight:700;">Rekap Nilai (Siap Olah e-Rapor Kesetaraan)</h3>
+                <p style="font-size:0.82rem;color:var(--text-muted);">Ekspor ke CSV untuk dibuka di Microsoft Excel / Google Sheets.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="exportNilaiCSV()">📥 Ekspor CSV / Excel</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mapel</th>
+                    <th>Jenis</th>
+                    <th>Judul</th>
+                    <th>Nilai</th>
+                    <th>KKM</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="nilaiTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW 5: PENGATURAN & KONEKSI GAS ===================== -->
+        <section id="view-pengaturan" class="view-section hidden">
+          <div class="grid-2">
+            <!-- Koneksi Google Apps Script -->
+            <div class="card">
+              <h2 style="font-size:1.08rem;font-weight:800;margin-bottom:0.25rem;">Koneksi Google Apps Script (Backend Gratis)</h2>
+              <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:0.9rem;">
+                Tempel URL Web App hasil Deploy Apps Script Anda agar seluruh data tersinkron ke Google Sheets. Kosongkan jika ingin tetap di Mode Demo/Offline.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="gasUrlInput">URL Web App Google Apps Script</label>
+                <input id="gasUrlInput" class="form-control" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button class="btn btn-primary btn-sm" onclick="saveGasUrl()">Simpan URL</button>
+                <button class="btn btn-secondary btn-sm" onclick="testGasConnection()">Test Koneksi (doGet)</button>
+                <button class="btn btn-secondary btn-sm" onclick="syncFromGAS()">Sinkronkan Data</button>
+              </div>
+            </div>
+
+            <!-- Identitas PKBM & Cetak Laporan -->
+            <div class="card">
+              <h2 style="font-size:1.08rem;font-weight:800;margin-bottom:0.25rem;">Identitas Lembaga & Kop Surat A4</h2>
+              <div class="form-group">
+                <label class="form-label">Nama Yayasan</label>
+                <input id="setYayasan" class="form-control" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nama Lembaga PKBM</label>
+                <input id="setLembaga" class="form-control" type="text" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Alamat Lengkap</label>
+                <input id="setAlamat" class="form-control" type="text" />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Kepala PKBM</label>
+                  <input id="setKepala" class="form-control" type="text" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Semester Aktif</label>
+                  <input id="setSemester" class="form-control" type="text" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">No. WhatsApp Tutor / Admin (awali 62)</label>
+                <input id="setWaTutor" class="form-control" type="text" placeholder="6281234567890" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button class="btn btn-primary btn-sm" onclick="saveSettings()">Simpan Identitas</button>
+                <button class="btn btn-secondary btn-sm" onclick="printLaporanA4()">🖨️ Cetak Laporan A4</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:1rem;">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.35rem;">Backup & Restore Data Lokal (JSON)</h3>
+            <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:0.8rem;">Simpan cadangan seluruh data aplikasi ke file JSON atau pulihkan kembali.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <button class="btn btn-secondary btn-sm" onclick="exportBackupJSON()">⬇️ Unduh Backup JSON</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                ⬆️ Pulihkan JSON
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+              <button class="btn btn-danger btn-sm" onclick="resetDemoData()">Reset ke Data Demo</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- AREA CETAK A4 RESMI -->
+        <div id="printArea" class="print-only"></div>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation Mobile -->
+    <nav class="bottom-nav" id="mobileNav">
+      <button class="bnav-btn active" data-view="beranda" onclick="navigate('beranda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Beranda
+      </button>
+      <button class="bnav-btn" data-view="modul" onclick="navigate('modul')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Modul
+      </button>
+      <button class="bnav-btn" data-view="presensi" onclick="navigate('presensi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+        Presensi
+      </button>
+      <button class="bnav-btn" data-view="tugas" onclick="navigate('tugas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tugas
+      </button>
+      <button class="bnav-btn" data-view="pengaturan" onclick="navigate('pengaturan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Atur
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DINAMIS -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:1.05rem;font-weight:700;">Judul Modal</h3>
+        <button class="icon-btn" onclick="closeModal()" aria-label="Tutup">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    /* =====================================================================
+       1. DATA AWAL (SEED DATA) & PENYIMPANAN LOKAL
+       ===================================================================== */
+    const STORAGE_KEY = 'lms_pkbm_cim_state_v1';
+    const GAS_URL_KEY = 'lms_pkbm_cim_gas_url';
+    const PREF_KEY    = 'lms_pkbm_cim_prefs';
+
+    const SEED_DATA = {
+      settings: {
+        yayasan: 'YAYASAN CAHYA INSAN MANDIRI MADANI',
+        lembaga: 'PKBM CAHAYA INSAN MANDIRI',
+        alamat: 'Desa Tanah Itam Ilir, Kec. Lima Puluh Pesisir, Kab. Batu Bara, Sumatera Utara',
+        kepala: 'Kepala PKBM Cahaya Insan Mandiri',
+        semester: 'Ganjil 2026/2027',
+        waTutor: '6281234567890'
+      },
+      users: [
+        { id_user: 'USR-001', username: '2026001', pin: '123456', nama: 'Ahmad Fauzi', role: 'siswa', paket: 'Paket C', tingkatan: 'Kelas 10' },
+        { id_user: 'USR-002', username: 'tutor01', pin: '123456', nama: 'Siti Rahmah, S.Pd', role: 'tutor', paket: 'Semua Paket', tingkatan: 'Pengampu' },
+        { id_user: 'USR-003', username: 'admin',   pin: '123456', nama: 'Administrator PKBM', role: 'admin', paket: 'Semua Paket', tingkatan: 'Manajemen' }
+      ],
+      modul: [
+        {
+          id_modul: 'MDL-001',
+          paket: 'Paket C',
+          tingkatan: 'Kelas 10',
+          mapel: 'Bahasa Indonesia',
+          pertemuan: 1,
+          judul: 'Teks Laporan Hasil Observasi',
+          ringkasan: 'Teks Laporan Hasil Observasi (LHO) adalah teks yang berisi penjabaran umum atau melaporkan sesuatu berupa hasil dari pengamatan. Strukturnya terdiri dari: (1) Pernyataan Umum, (2) Deskripsi Bagian, dan (3) Deskripsi Manfaat. Gunakan bahasa baku, objektif, dan sesuai fakta di lapangan.',
+          link_pdf: 'https://drive.google.com/',
+          link_video: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+        },
+        {
+          id_modul: 'MDL-002',
+          paket: 'Paket C',
+          tingkatan: 'Kelas 10',
+          mapel: 'Matematika',
+          pertemuan: 1,
+          judul: 'Persamaan & Pertidaksamaan Linear',
+          ringkasan: 'Persamaan linear satu variabel memiliki bentuk umum ax + b = 0 dengan a ≠ 0. Prinsip utamanya adalah menjaga keseimbangan ruas kiri dan ruas kanan saat memindahkan suku atau membagi dengan bilangan yang sama.',
+          link_pdf: 'https://drive.google.com/',
+          link_video: ''
+        },
+        {
+          id_modul: 'MDL-003',
+          paket: 'Paket B',
+          tingkatan: 'Kelas 8',
+          mapel: 'IPA',
+          pertemuan: 1,
+          judul: 'Gerak Benda & Gaya dalam Kehidupan',
+          ringkasan: 'Gaya adalah tarikan atau dorongan yang dapat mengubah bentuk, arah, dan kecepatan benda. Hukum I Newton menyatakan benda cenderung mempertahankan keadaannya (kelembaman) jika resultan gaya sama dengan nol.',
+          link_pdf: 'https://drive.google.com/',
+          link_video: ''
+        },
+        {
+          id_modul: 'MDL-004',
+          paket: 'Paket A',
+          tingkatan: 'Kelas 5',
+          mapel: 'Bahasa Indonesia',
+          pertemuan: 1,
+          judul: 'Menemukan Ide Pokok Paragraf',
+          ringkasan: 'Ide pokok adalah gagasan utama yang menjadi dasar pengembangan sebuah paragraf. Biasanya terletak pada kalimat utama di awal paragraf (deduktif) atau di akhir paragraf (induktif).',
+          link_pdf: 'https://drive.google.com/',
+          link_video: ''
+        },
+        {
+          id_modul: 'MDL-005',
+          paket: 'Keterampilan',
+          tingkatan: 'Vokasi',
+          mapel: 'Kewirausahaan',
+          pertemuan: 1,
+          judul: 'Perhitungan Harga Pokok Produksi (HPP)',
+          ringkasan: 'Agar usaha mandiri warga belajar menghasilkan keuntungan, hitunglah seluruh biaya bahan baku, kemasan, dan operasional dibagi jumlah produk. Tambahkan margin keuntungan yang wajar sesuai daya beli pasar lokal.',
+          link_pdf: 'https://drive.google.com/',
+          link_video: ''
+        }
+      ],
+      readModulIds: ['MDL-001'],
+      presensi: [
+        {
+          id_presensi: 'PRS-001',
+          tanggal: '2026-12-10 09:20',
+          id_user: 'USR-001',
+          nama_user: 'Ahmad Fauzi',
+          id_modul: 'MDL-001',
+          modul_label: 'Pertemuan 1 - Teks Laporan Hasil Observasi',
+          status: 'Hadir',
+          catatan: 'Sudah membaca ringkasan materi LHO dan mencatat strukturnya.'
+        }
+      ],
+      tugas: [
+        {
+          id_tugas: 'TGS-001',
+          mapel: 'Bahasa Indonesia',
+          jenis: 'Kuis PG',
+          judul: 'Kuis Pemahaman Teks LHO',
+          deadline: '2026-12-22',
+          kkm: 75,
+          soal: [
+            { q: 'Apa tujuan utama teks Laporan Hasil Observasi?', opts: ['Menghibur pembaca', 'Melaporkan hasil pengamatan secara objektif', 'Mempengaruhi pembeli', 'Menceritakan pengalaman pribadi'], ans: 1 },
+            { q: 'Bagian yang berisi definisi umum dari objek yang diamati disebut...', opts: ['Deskripsi Manfaat', 'Pernyataan Umum', 'Orientasi', 'Koda'], ans: 1 },
+            { q: 'Bahasa yang digunakan dalam teks LHO seharusnya bersifat...', opts: ['Kiasan dan puitis', 'Baku dan berdasarkan fakta', 'Santai dan bebas', 'Emosional'], ans: 1 }
+          ]
+        },
+        {
+          id_tugas: 'TGS-002',
+          mapel: 'Matematika',
+          jenis: 'Tugas',
+          judul: 'Latihan Soal Linear Mandiri',
+          deadline: '2026-12-25',
+          kkm: 75,
+          instruksi: 'Selesaikan persamaan 2x + 6 = 14 dan 3x - 5 = 10, lalu tuliskan langkah penyelesaian singkat pada kolom jawaban atau tempel link Google Drive foto catatan Anda.'
+        }
+      ],
+      nilai: [
+        {
+          id_nilai: 'NL-001',
+          id_tugas: 'TGS-001',
+          id_user: 'USR-001',
+          mapel: 'Bahasa Indonesia',
+          jenis: 'Kuis PG',
+          judul: 'Kuis Pemahaman Teks LHO',
+          nilai: 100,
+          kkm: 75,
+          jawaban: 'Selesai otomatis (3/3 benar)',
+          timestamp: '2026-12-11 19:45'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentUser = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SEED_DATA));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_KEY) || '').trim();
+    }
+
+    /* =====================================================================
+       2. INTEGRASI GOOGLE APPS SCRIPT (GAS_API)
+       ===================================================================== */
+    const GAS_API = {
+      async get(action, params = {}) {
+        const base = getGasUrl();
+        if (!base) return { ok: false, offline: true, message: 'URL GAS belum diatur' };
+        const qs = new URLSearchParams({ action, ...params }).toString();
+        const res = await fetch(`${base}?${qs}`, { method: 'GET' });
+        return await res.json();
+      },
+      async post(action, payload = {}) {
+        const base = getGasUrl();
+        if (!base) return { ok: false, offline: true, message: 'URL GAS belum diatur' };
+        const res = await fetch(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        return await res.json();
+      }
+    };
+
+    /* =====================================================================
+       3. UTILITAS UI, TOAST, MODAL, TEMA & UKURAN HURUF
+       ===================================================================== */
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function openModal(title, bodyHTML, footerHTML = '') {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      document.getElementById('modalFooter').innerHTML = footerHTML;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBody').innerHTML = '';
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function applyPrefs() {
+      let prefs = { theme: 'light', font: 'normal' };
+      try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      document.documentElement.setAttribute('data-font', prefs.font);
+      document.getElementById('themeToggleBtn').textContent = prefs.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('fontToggleBtn').textContent = prefs.font === 'normal' ? 'A' : (prefs.font === 'large' ? 'A+' : 'A++');
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('themeToggleBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem(PREF_KEY, JSON.stringify({ theme: next, font: document.documentElement.getAttribute('data-font') }));
+    }
+
+    function cycleFontSize() {
+      const order = ['normal', 'large', 'xlarge'];
+      const cur = document.documentElement.getAttribute('data-font') || 'normal';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      document.documentElement.setAttribute('data-font', next);
+      document.getElementById('fontToggleBtn').textContent = next === 'normal' ? 'A' : (next === 'large' ? 'A+' : 'A++');
+      localStorage.setItem(PREF_KEY, JSON.stringify({ theme: document.documentElement.getAttribute('data-theme'), font: next }));
+      showToast(`Ukuran teks: ${next === 'normal' ? 'Normal' : next === 'large' ? 'Besar' : 'Ekstra Besar'}`);
+    }
+
+    function nowTimestamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    /* =====================================================================
+       4. LOGIN, DEMO ROLE SWITCHER & NAVIGASI
+       ===================================================================== */
+    async function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPin').value.trim();
+
+      const gasUrl = getGasUrl();
+      if (gasUrl) {
+        try {
+          const res = await GAS_API.post('login', { username: u, pin: p });
+          if (res && res.ok && res.user) {
+            enterApp(res.user);
+            showToast('Berhasil login via Google Sheets!', 'success');
+            return;
+          }
+        } catch (err) {
+          showToast('Koneksi GAS gagal, beralih ke akun lokal.', 'error');
+        }
+      }
+
+      const found = state.users.find(x => x.username === u && x.pin === p);
+      if (found) {
+        enterApp(found);
+        showToast(`Selamat datang, ${found.nama}`, 'success');
+      } else {
+        showToast('Username atau PIN salah. Gunakan tombol Mode Demo di bawah.', 'error');
+      }
+    }
+
+    function demoLogin(role) {
+      const user = state.users.find(x => x.role === role) || state.users[0];
+      enterApp(user);
+      showToast(`Masuk Mode Demo sebagai ${user.nama} (${role.toUpperCase()})`, 'success');
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('sidebarUserName').textContent = user.nama;
+      document.getElementById('sidebarUserRole').textContent = `${user.role.toUpperCase()} • ${user.paket || ''}`;
+
+      const isStaff = (user.role === 'tutor' || user.role === 'admin');
+      document.getElementById('btnAddModul').classList.toggle('hidden', !isStaff);
+
+      populateFilterMapel();
+      populatePresensiSelect();
+      fillSettingsForm();
+      renderAll();
+      navigate('beranda');
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function navigate(view) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden');
+
+      const titles = {
+        beranda: 'Beranda',
+        modul: 'Modul Materi',
+        presensi: 'Presensi & Jurnal',
+        tugas: 'Tugas, Kuis & Nilai',
+        pengaturan: 'Pengaturan & GAS'
+      };
+      document.getElementById('topbarTitle').textContent = titles[view] || 'LMS PKBM';
+
+      document.querySelectorAll('.nav-item, .bnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToPaket(paket) {
+      document.getElementById('filterPaket').value = paket;
+      renderModul();
+      navigate('modul');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderModul();
+      renderPresensi();
+      renderTugasAndNilai();
+    }
+
+    /* =====================================================================
+       5. RENDER BERANDA
+       ===================================================================== */
+    function renderDashboard() {
+      const hasGas = !!getGasUrl();
+      document.getElementById('connStatusDot').classList.toggle('online', hasGas);
+      document.getElementById('connStatusText').textContent = hasGas ? 'Terhubung ke Google Sheets' : 'Mode Demo / Offline';
+
+      document.getElementById('welcomeHeading').textContent = `Assalamu'alaikum, ${currentUser.nama}!`;
+      document.getElementById('welcomeSub').textContent = `${state.settings.lembaga} • ${currentUser.paket} (${currentUser.tingkatan}) • ${state.settings.semester}`;
+
+      document.getElementById('statModul').textContent = state.modul.length;
+      document.getElementById('statModulRead').textContent = `${state.readModulIds.length} sudah dibaca`;
+
+      const myPresensi = state.presensi.filter(p => currentUser.role === 'siswa' ? p.id_user === currentUser.id_user : true);
+      document.getElementById('statPresensi').textContent = myPresensi.length;
+
+      const myNilai = state.nilai.filter(n => currentUser.role === 'siswa' ? n.id_user === currentUser.id_user : true);
+      document.getElementById('statTugas').textContent = myNilai.length;
+      document.getElementById('statTugasTotal').textContent = `dari ${state.tugas.length} tugas/kuis`;
+
+      if (myNilai.length > 0) {
+        const avg = Math.round(myNilai.reduce((a, b) => a + Number(b.nilai || 0), 0) / myNilai.length);
+        document.getElementById('statNilai').textContent = avg;
+      } else {
+        document.getElementById('statNilai').textContent = '-';
+      }
+    }
+
+    /* =====================================================================
+       6. MODUL MATERI & PEMBACA OFFLINE
+       ===================================================================== */
+    function populateFilterMapel() {
+      const sel = document.getElementById('filterMapel');
+      const mapels = [...new Set(state.modul.map(m => m.mapel))];
+      sel.innerHTML = `<option value="ALL">Semua Mapel</option>` + mapels.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function renderModul() {
+      const paket = document.getElementById('filterPaket').value;
+      const mapel = document.getElementById('filterMapel').value;
+      const q = document.getElementById('filterSearch').value.toLowerCase().trim();
+
+      const filtered = state.modul.filter(m => {
+        if (paket !== 'ALL' && m.paket !== paket) return false;
+        if (mapel !== 'ALL' && m.mapel !== mapel) return false;
+        if (q && !m.judul.toLowerCase().includes(q) && !m.mapel.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('modulGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Belum ada modul pada filter ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const isRead = state.readModulIds.includes(m.id_modul);
+        return `
+          <div class="card" style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <span class="badge badge-primary">${m.paket} • ${m.tingkatan}</span>
+              ${isRead ? '<span class="badge badge-success">✓ Sudah Dibaca</span>' : '<span class="badge badge-warning">Baru</span>'}
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Pertemuan ${m.pertemuan} • ${m.mapel}</p>
+              <h3 style="font-size:1.05rem;font-weight:700;margin-top:0.15rem;">${m.judul}</h3>
+            </div>
+            <p style="font-size:0.86rem;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${m.ringkasan}</p>
+            <div style="margin-top:auto;padding-top:0.4rem;">
+              <button class="btn btn-primary btn-sm btn-block" onclick="openModulReader('${m.id_modul}')">📖 Buka & Baca Modul</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openModulReader(id) {
+      const m = state.modul.find(x => x.id_modul === id);
+      if (!m) return;
+
+      const videoHtml = m.link_video
+        ? `<div class="video-embed"><iframe src="${m.link_video}" allowfullscreen loading="lazy"></iframe></div>`
+        : '';
+
+      const pdfBtn = m.link_pdf
+        ? `<a href="${m.link_pdf}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">📄 Buka PDF (Google Drive)</a>`
+        : '';
+
+      const body = `
+        <div style="margin-bottom:0.75rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="badge badge-primary">${m.paket}</span>
+          <span class="badge badge-info">${m.mapel}</span>
+          <span class="badge badge-warning">Pertemuan ke-${m.pertemuan}</span>
+        </div>
+        ${videoHtml}
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:1rem;line-height:1.75;white-space:pre-line;">
+          ${m.ringkasan}
+        </div>
+        <div style="margin-top:0.85rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+          ${pdfBtn}
+        </div>
+      `;
+
+      const footer = `
+        <button class="btn btn-secondary btn-sm" onclick="markModulRead('${m.id_modul}')">✓ Tandai Selesai & Simpan Offline</button>
+        <button class="btn btn-primary btn-sm" onclick="goPresensiFromModul('${m.id_modul}')">Lanjut Absen / Jurnal →</button>
+      `;
+
+      openModal(m.judul, body, footer);
+    }
+
+    function markModulRead(id) {
+      if (!state.readModulIds.includes(id)) {
+        state.readModulIds.push(id);
+        saveState();
+      }
+      renderDashboard();
+      renderModul();
+      showToast('Modul ditandai selesai & tersimpan untuk akses offline!', 'success');
+    }
+
+    function goPresensiFromModul(id) {
+      closeModal();
+      document.getElementById('presensiModul').value = id;
+      navigate('presensi');
+    }
+
+    function openAddModulModal() {
+      const body = `
+        <form id="addModulForm" onsubmit="submitNewModul(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Paket / Program</label>
+              <select id="newModPaket" class="form-control">
+                <option value="Paket A">Paket A</option>
+                <option value="Paket B">Paket B</option>
+                <option value="Paket C" selected>Paket C</option>
+                <option value="Keterampilan">Keterampilan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tingkatan / Kelas</label>
+              <input id="newModTingkatan" class="form-control" value="Kelas 10" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Mata Pelajaran</label>
+              <input id="newModMapel" class="form-control" placeholder="Contoh: PPKn" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pertemuan Ke-</label>
+              <input id="newModPertemuan" type="number" class="form-control" value="2" min="1" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Judul Modul</label>
+            <input id="newModJudul" class="form-control" placeholder="Judul materi..." required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ringkasan Materi (Ramah Kuota)</label>
+            <textarea id="newModRingkasan" class="form-control" required></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Link PDF Google Drive (Opsional)</label>
+              <input id="newModPdf" class="form-control" type="url" placeholder="https://drive.google.com/..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Link Embed YouTube (Opsional)</label>
+              <input id="newModVideo" class="form-control" type="url" placeholder="https://www.youtube.com/embed/..." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Simpan & Terbitkan Modul</button>
+        </form>
+      `;
+      openModal('Tambah Modul Materi Baru', body, '');
+    }
+
+    async function submitNewModul(e) {
+      e.preventDefault();
+      const newMod = {
+        id_modul: 'MDL-' + String(Date.now()).slice(-4),
+        paket: document.getElementById('newModPaket').value,
+        tingkatan: document.getElementById('newModTingkatan').value.trim(),
+        mapel: document.getElementById('newModMapel').value.trim(),
+        pertemuan: Number(document.getElementById('newModPertemuan').value),
+        judul: document.getElementById('newModJudul').value.trim(),
+        ringkasan: document.getElementById('newModRingkasan').value.trim(),
+        link_pdf: document.getElementById('newModPdf').value.trim(),
+        link_video: document.getElementById('newModVideo').value.trim()
+      };
+
+      state.modul.unshift(newMod);
+      saveState();
+      populateFilterMapel();
+      populatePresensiSelect();
+      renderDashboard();
+      renderModul();
+      closeModal();
+
+      if (getGasUrl()) {
+        try {
+          await GAS_API.post('addModul', { modul: newMod });
+          showToast('Modul diterbitkan & disinkronkan ke Google Sheets!', 'success');
+          return;
+        } catch (err) {}
+      }
+      showToast('Modul berhasil disimpan di penyimpanan lokal!', 'success');
+    }
+
+    /* =====================================================================
+       7. PRESENSI & JURNAL + WHATSAPP
+       ===================================================================== */
+    function populatePresensiSelect() {
+      const sel = document.getElementById('presensiModul');
+      sel.innerHTML = state.modul.map(m =>
+        `<option value="${m.id_modul}">[${m.paket}] P${m.pertemuan} - ${m.judul}</option>`
+      ).join('');
+    }
+
+    async function submitPresensi(e) {
+      e.preventDefault();
+      const idModul = document.getElementById('presensiModul').value;
+      const mod = state.modul.find(x => x.id_modul === idModul);
+      const entry = {
+        id_presensi: 'PRS-' + String(Date.now()).slice(-5),
+        tanggal: nowTimestamp(),
+        id_user: currentUser.id_user,
+        nama_user: currentUser.nama,
+        id_modul: idModul,
+        modul_label: mod ? `P${mod.pertemuan} - ${mod.judul}` : idModul,
+        status: document.getElementById('presensiStatus').value,
+        catatan: document.getElementById('presensiCatatan').value.trim()
+      };
+
+      state.presensi.unshift(entry);
+      saveState();
+      document.getElementById('presensiCatatan').value = '';
+      renderPresensi();
+      renderDashboard();
+
+      if (getGasUrl()) {
+        try {
+          await GAS_API.post('submitPresensi', { presensi: entry });
+          showToast('Presensi tersimpan & terkirim ke Google Sheets!', 'success');
+          return;
+        } catch (err) {}
+      }
+      showToast('Presensi & jurnal berhasil disimpan!', 'success');
+    }
+
+    function renderPresensi() {
+      const body = document.getElementById('presensiTableBody');
+      const rows = state.presensi.filter(p => currentUser.role === 'siswa' ? p.id_user === currentUser.id_user : true);
+      if (rows.length === 0) {
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Belum ada riwayat presensi.</td></tr>`;
+        return;
+      }
+      body.innerHTML = rows.map(p => `
+        <tr>
+          <td style="white-space:nowrap;">${p.tanggal}</td>
+          <td>${p.modul_label}</td>
+          <td><span class="badge ${p.status === 'Hadir' ? 'badge-success' : 'badge-warning'}">${p.status}</span></td>
+          <td>${p.catatan}</td>
+        </tr>
+      `).join('');
+    }
+
+    function sendLastPresensiWA() {
+      const last = state.presensi.find(p => p.id_user === currentUser.id_user) || state.presensi[0];
+      if (!last) {
+        showToast('Belum ada data presensi untuk dikirim.', 'error');
+        return;
+      }
+      const noWa = (state.settings.waTutor || '6281234567890').replace(/\D/g, '');
+      const text =
+`Assalamu'alaikum Tutor ${state.settings.lembaga},
+Saya mengirimkan bukti presensi & jurnal belajar mandiri:
+
+• Nama: ${currentUser.nama}
+• Paket: ${currentUser.paket} (${currentUser.tingkatan})
+• Waktu: ${last.tanggal}
+• Modul: ${last.modul_label}
+• Status: ${last.status}
+• Jurnal: ${last.catatan}
+
+Terima kasih.`;
+      window.open(`https://wa.me/${noWa}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    /* =====================================================================
+       8. TUGAS, KUIS PG OTOMATIS & REKAP NILAI CSV
+       ===================================================================== */
+    function renderTugasAndNilai() {
+      const list = document.getElementById('tugasList');
+      list.innerHTML = state.tugas.map(t => {
+        const done = state.nilai.find(n => n.id_tugas === t.id_tugas && n.id_user === currentUser.id_user);
+        return `
+          <div class="card" style="background:var(--surface-2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+              <span class="badge badge-info">${t.jenis} • ${t.mapel}</span>
+              <span class="badge ${done ? 'badge-success' : 'badge-warning'}">${done ? 'Nilai: ' + done.nilai : 'Batas: ' + t.deadline}</span>
+            </div>
+            <h4 style="font-size:1rem;font-weight:700;margin-bottom:0.3rem;">${t.judul}</h4>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;">KKM: ${t.kkm} • Waktu pengerjaan fleksibel</p>
+            <button class="btn btn-primary btn-sm btn-block" onclick="openTugasModal('${t.id_tugas}')">
+              ${t.jenis === 'Kuis PG' ? (done ? 'Ulangi Kuis PG' : 'Mulai Kuis PG') : (done ? 'Perbarui Jawaban' : 'Kerjakan Tugas')}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('nilaiTableBody');
+      const rows = state.nilai.filter(n => currentUser.role === 'siswa' ? n.id_user === currentUser.id_user : true);
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Belum ada nilai tercatat.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(n => {
+        const tuntas = Number(n.nilai) >= Number(n.kkm || 75);
+        return `
+          <tr>
+            <td>${n.mapel}</td>
+            <td>${n.jenis}</td>
+            <td>${n.judul}</td>
+            <td><strong>${n.nilai}</strong></td>
+            <td>${n.kkm}</td>
+            <td><span class="badge ${tuntas ? 'badge-success' : 'badge-danger'}">${tuntas ? 'Tuntas' : 'Belum Tuntas'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTugasModal(id) {
+      const t = state.tugas.find(x => x.id_tugas === id);
+      if (!t) return;
+
+      if (t.jenis === 'Kuis PG' && Array.isArray(t.soal)) {
+        const qHtml = t.soal.map((s, idx) => `
+          <div class="quiz-q">
+            <p style="font-weight:600;font-size:0.92rem;">${idx + 1}. ${s.q}</p>
+            ${s.opts.map((opt, oi) => `
+              <label class="quiz-opt">
+                <input type="radio" name="q_${idx}" value="${oi}" required />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `).join('');
+
+        openModal(
+          t.judul,
+          `<form id="quizForm" onsubmit="submitQuiz(event, '${t.id_tugas}')">${qHtml}<button type="submit" class="btn btn-primary btn-block">Kirim Jawaban & Lihat Nilai</button></form>`,
+          ''
+        );
+      } else {
+        openModal(
+          t.judul,
+          `
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:0.85rem;">${t.instruksi || 'Tuliskan jawaban Anda di bawah ini.'}</p>
+            <form onsubmit="submitTugasTeks(event, '${t.id_tugas}')">
+              <div class="form-group">
+                <label class="form-label">Jawaban Teks / Link Foto Google Drive</label>
+                <textarea id="tugasJawabanText" class="form-control" placeholder="Ketik jawaban atau tempel link Google Drive..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Kumpulkan Tugas</button>
+            </form>
+          `,
+          ''
+        );
+      }
+    }
+
+    async function submitQuiz(e, idTugas) {
+      e.preventDefault();
+      const t = state.tugas.find(x => x.id_tugas === idTugas);
+      let benar = 0;
+      t.soal.forEach((s, idx) => {
+        const picked = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (picked && Number(picked.value) === s.ans) benar++;
+      });
+      const skor = Math.round((benar / t.soal.length) * 100);
+      await saveNilaiRecord(t, skor, `Otomatis: ${benar}/${t.soal.length} benar`);
+      closeModal();
+      showToast(`Kuis selesai! Nilai Anda: ${skor}`, skor >= t.kkm ? 'success' : 'error');
+    }
+
+    async function submitTugasTeks(e, idTugas) {
+      e.preventDefault();
+      const t = state.tugas.find(x => x.id_tugas === idTugas);
+      const jaw = document.getElementById('tugasJawabanText').value.trim();
+      await saveNilaiRecord(t, 80, jaw);
+      closeModal();
+      showToast('Tugas berhasil dikumpulkan!', 'success');
+    }
+
+    async function saveNilaiRecord(tugas, nilai, jawaban) {
+      const rec = {
+        id_nilai: 'NL-' + String(Date.now()).slice(-5),
+        id_tugas: tugas.id_tugas,
+        id_user: currentUser.id_user,
+        mapel: tugas.mapel,
+        jenis: tugas.jenis,
+        judul: tugas.judul,
+        nilai: nilai,
+        kkm: tugas.kkm,
+        jawaban: jawaban,
+        timestamp: nowTimestamp()
+      };
+      const idx = state.nilai.findIndex(n => n.id_tugas === tugas.id_tugas && n.id_user === currentUser.id_user);
+      if (idx >= 0) state.nilai[idx] = rec; else state.nilai.unshift(rec);
+      saveState();
+      renderTugasAndNilai();
+      renderDashboard();
+
+      if (getGasUrl()) {
+        try { await GAS_API.post('submitTugas', { nilai: rec }); } catch (err) {}
+      }
+    }
+
+    function exportNilaiCSV() {
+      const header = ['Mapel', 'Jenis', 'Judul', 'Nilai', 'KKM', 'Status', 'Waktu'];
+      const rows = state.nilai.map(n => [
+        n.mapel, n.jenis, n.judul, n.nilai, n.kkm,
+        Number(n.nilai) >= Number(n.kkm) ? 'Tuntas' : 'Belum Tuntas',
+        n.timestamp
+      ]);
+      const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_Nilai_PKBM_CIM.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekap nilai berhasil diunduh!', 'success');
+    }
+
+    /* =====================================================================
+       9. PENGATURAN, GAS CONFIG, BACKUP & CETAK A4
+       ===================================================================== */
+    function fillSettingsForm() {
+      document.getElementById('gasUrlInput').value = getGasUrl();
+      document.getElementById('setYayasan').value = state.settings.yayasan;
+      document.getElementById('setLembaga').value = state.settings.lembaga;
+      document.getElementById('setAlamat').value = state.settings.alamat;
+      document.getElementById('setKepala').value = state.settings.kepala;
+      document.getElementById('setSemester').value = state.settings.semester;
+      document.getElementById('setWaTutor').value = state.settings.waTutor;
+    }
+
+    function openGasConfigModal() {
+      openModal(
+        'Atur URL Google Apps Script',
+        `
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:0.8rem;">Masukkan URL Web App Google Apps Script Anda (akhiran <code>/exec</code>) agar aplikasi terhubung ke Google Sheets.</p>
+          <input id="modalGasUrl" class="form-control" type="url" value="${getGasUrl()}" placeholder="https://script.google.com/macros/s/.../exec" />
+        `,
+        `<button class="btn btn-primary btn-sm" onclick="saveModalGasUrl()">Simpan URL</button>`
+      );
+    }
+
+    function saveModalGasUrl() {
+      const val = document.getElementById('modalGasUrl').value.trim();
+      localStorage.setItem(GAS_URL_KEY, val);
+      closeModal();
+      showToast(val ? 'URL Google Apps Script disimpan!' : 'URL dikosongkan (Mode Demo/Offline).', 'success');
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem(GAS_URL_KEY, val);
+      renderDashboard();
+      showToast(val ? 'URL Google Apps Script disimpan!' : 'Kembali ke Mode Demo/Offline.', 'success');
+    }
+
+    async function testGasConnection() {
+      if (!getGasUrl()) {
+        showToast('Masukkan & simpan URL Google Apps Script terlebih dahulu.', 'error');
+        return;
+      }
+      try {
+        const res = await GAS_API.get('getInitData');
+        if (res && res.ok) showToast('Koneksi berhasil! API merespons dengan baik.', 'success');
+        else showToast('Server merespons, pastikan format JSON API sesuai.', 'info');
+      } catch (e) {
+        showToast('Gagal terhubung. Cek izin Deploy Web App (Anyone).', 'error');
+      }
+    }
+
+    async function syncFromGAS() {
+      if (!getGasUrl()) {
+        showToast('URL GAS belum diatur.', 'error');
+        return;
+      }
+      try {
+        const res = await GAS_API.get('getInitData');
+        if (res && res.ok && res.data) {
+          if (res.data.modul) state.modul = res.data.modul;
+          if (res.data.tugas) state.tugas = res.data.tugas;
+          if (res.data.settings) state.settings = Object.assign(state.settings, res.data.settings);
+          saveState();
+          populateFilterMapel();
+          populatePresensiSelect();
+          renderAll();
+          showToast('Sinkronisasi data dari Google Sheets selesai!', 'success');
+        }
+      } catch (e) {
+        showToast('Sinkronisasi gagal, tetap menggunakan cache lokal.', 'error');
+      }
+    }
+
+    function saveSettings() {
+      state.settings = {
+        yayasan: document.getElementById('setYayasan').value.trim(),
+        lembaga: document.getElementById('setLembaga').value.trim(),
+        alamat: document.getElementById('setAlamat').value.trim(),
+        kepala: document.getElementById('setKepala').value.trim(),
+        semester: document.getElementById('setSemester').value.trim(),
+        waTutor: document.getElementById('setWaTutor').value.trim()
+      };
+      saveState();
+      renderDashboard();
+      showToast('Identitas PKBM berhasil diperbarui!', 'success');
+    }
+
+    function printLaporanA4() {
+      const s = state.settings;
+      const rows = state.nilai.map((n, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${n.mapel}</td>
+          <td>${n.jenis}</td>
+          <td>${n.judul}</td>
+          <td style="text-align:center;">${n.nilai}</td>
+          <td style="text-align:center;">${n.kkm}</td>
+          <td style="text-align:center;">${Number(n.nilai) >= Number(n.kkm) ? 'Tuntas' : 'Belum Tuntas'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('printArea').innerHTML = `
+        <div class="kop-surat">
+          <h2>${s.yayasan}</h2>
+          <h3>${s.lembaga}</h3>
+          <p>${s.alamat}</p>
+        </div>
+        <h4 style="text-align:center;margin-bottom:8px;text-transform:uppercase;">LAPORAN REKAP NILAI BELAJAR MANDIRI</h4>
+        <p style="font-size:10pt;margin-bottom:10px;">
+          Nama Warga Belajar: <strong>${currentUser.nama}</strong> |
+          Program: <strong>${currentUser.paket} (${currentUser.tingkatan})</strong> |
+          Semester: <strong>${s.semester}</strong>
+        </p>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>No</th><th>Mata Pelajaran</th><th>Jenis</th><th>Judul</th><th>Nilai</th><th>KKM</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="7" style="text-align:center;">Belum ada data nilai</td></tr>'}</tbody>
+        </table>
+        <div class="ttd-box">
+          <div class="ttd-inner">
+            <p>Batu Bara, ${new Date().toLocaleDateString('id-ID')}</p>
+            <p>Kepala ${s.lembaga}</p>
+            <br/><br/><br/>
+            <p><strong>${s.kepala}</strong></p>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_LMS_PKBM_CIM.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh!', 'success');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState();
+          fillSettingsForm();
+          populateFilterMapel();
+          populatePresensiSelect();
+          renderAll();
+          showToast('Data berhasil dipulihkan dari backup JSON!', 'success');
+        } catch (err) {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(SEED_DATA));
+      saveState();
+      fillSettingsForm();
+      populateFilterMapel();
+      populatePresensiSelect();
+      renderAll();
+      showToast('Data dikembalikan ke contoh awal.', 'success');
+    }
+
+    // Inisialisasi preferensi saat halaman dibuka
+    applyPrefs();
+  </script>
+</body>
+</html>
